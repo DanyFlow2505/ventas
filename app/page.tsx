@@ -1,65 +1,99 @@
-import Image from "next/image";
+import DirectorioClient from '@/components/directorio-client'
+import { unstable_noStore as noStore } from 'next/cache'
+import { supabase } from '@/lib/supabase'
 
-export default function Home() {
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
-  );
+export const dynamic = 'force-dynamic'
+
+type Business = {
+  id: string
+  category_id: string | null
+  name: string
+  description: string | null
+  image_url: string | null
+  whatsapp_number: string
+  address: string | null
+  latitude: number | null
+  longitude: number | null
+  manual_status: boolean | null
+  categories: { name: string } | null
+  business_hours: { day_of_week: number; open_time: string; close_time: string }[]
+  business_catalog_items: {
+    id: string
+    name: string
+    description: string | null
+    price: number | null
+    image_url: string | null
+    is_available: boolean
+  }[]
+}
+
+async function getBusinesses(search?: string, category?: string) {
+  if (!supabase) return []
+
+  let query = supabase
+    .from('businesses')
+    .select(`
+      id,
+      name,
+      description,
+      image_url,
+      whatsapp_number,
+      address,
+      latitude,
+      longitude,
+      manual_status,
+      category_id,
+      categories(name),
+      business_hours(day_of_week, open_time, close_time),
+      business_catalog_items(id, name, description, price, image_url, is_available)
+    `)
+    .eq('is_active', true)
+
+  if (search) {
+    query = query.or(`name.ilike.%${search}%,description.ilike.%${search}%`)
+  }
+
+  if (category && category !== 'all') {
+    query = query.eq('category_id', category)
+  }
+
+  const { data, error } = await query
+  if (error) return []
+
+  return (data || []).map((row) => {
+    const categoriesValue = Array.isArray(row.categories)
+      ? (row.categories[0] ?? null)
+      : row.categories
+
+    return {
+      ...row,
+      categories: categoriesValue,
+      business_hours: row.business_hours || [],
+      business_catalog_items: row.business_catalog_items || [],
+    }
+  }) as Business[]
+}
+
+async function getCategories() {
+  if (!supabase) return []
+  const { data } = await supabase.from('categories').select('*').order('name')
+  return data || []
+}
+
+export default async function Home({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string; cat?: string }>
+}) {
+  noStore()
+  const params = await searchParams
+  const query = params.q || ''
+  const catId = params.cat || 'all'
+
+  const [businesses, categories] = await Promise.all([
+    getBusinesses(query, catId),
+    getCategories()
+  ])
+
+  return <DirectorioClient businesses={businesses} categories={categories} initialQuery={query} initialCategory={catId} />
 }

@@ -1,36 +1,61 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Mi Comunidad App (SaaS comunitario)
 
-## Getting Started
+Plataforma SaaS para centralizar negocios, servicios y catálogos de una comunidad, sustituyendo la desorganización de grupos de chat.
 
-First, run the development server:
+## Funcionalidades implementadas
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+- Directorio con búsqueda instantánea por texto y categoría.
+- Mapa interactivo con pines de negocios (Leaflet).
+- Estatus dinámico `Abierto/Cerrado` por horario o override manual.
+- Botón de contacto directo a WhatsApp con mensaje pre-llenado.
+- Vista de catálogo por negocio en la tarjeta del directorio.
+- Registro de negocio con identidad, dirección y geolocalización.
+- Dashboard del dueño para:
+  - editar perfil del negocio,
+  - gestionar disponibilidad manual,
+  - configurar horarios por día,
+  - administrar catálogo,
+  - subir imágenes a Supabase Storage.
+  - archivar/restaurar/borrar definitivamente negocios.
+
+## Requisitos
+
+- Node.js 20+
+- Proyecto Supabase
+
+## Variables de entorno
+
+Crea `.env.local`:
+
+```env
+NEXT_PUBLIC_SUPABASE_URL=...
+NEXT_PUBLIC_SUPABASE_ANON_KEY=...
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Configuración de base de datos (Supabase)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. Abre Supabase SQL Editor.
+2. Ejecuta el archivo `supabase/schema.sql` completo.
+3. Verifica que se haya creado el bucket público `business-media`.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Ejecutar localmente
 
-## Learn More
+```bash
+npm install
+npm run dev
+```
 
-To learn more about Next.js, take a look at the following resources:
+Abre `http://localhost:3000`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Flujo recomendado
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+1. Ir a `/login` y crear cuenta con correo.
+2. Ir a `/registro` y publicar negocio.
+3. Ir a `/dashboard` para cargar imágenes, horarios y catálogo.
+4. Revisar el directorio en `/`.
 
-## Deploy on Vercel
+## Notas de operación
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Al eliminar un negocio desde dashboard, primero se archiva (`is_active=false`) para ocultarlo de inmediato.
+- Desde dashboard puedes restaurar o borrar definitivamente negocios archivados.
+- El detalle de cada negocio incluye metadata dinámica para mejorar SEO y previews al compartir.
