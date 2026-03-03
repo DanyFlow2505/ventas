@@ -9,8 +9,8 @@ export default function Navbar() {
             <div className="max-w-7xl mx-auto min-h-16 rounded-3xl border border-border bg-card/95 backdrop-blur-md shadow-lg px-3 py-2 flex items-center justify-between gap-2">
                 <div className="min-w-0">
                     <Link href="/" className="text-xl md:text-2xl font-black tracking-tight block leading-none">
-                        <span className="text-primary">MiComunidad</span>
-                        <span className="text-foreground"> App</span>
+                        <span className="text-primary">Ventas</span>
+                        <span className="text-foreground">Rancho</span>
                     </Link>
                     <p className="section-subtitle hidden lg:block truncate">Directorio local de tu zona</p>
                 </div>
