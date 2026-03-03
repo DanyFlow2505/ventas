@@ -281,6 +281,17 @@ export default function DirectorioClient({
             {filteredBusinesses.map((business, index) => {
               const isOpen = isBusinessOpenNow(business.business_hours, business.manual_status)
               const catalogPreview = business.business_catalog_items.slice(0, 3)
+              const locationLabel = business.address
+                ? business.address
+                : business.latitude !== null && business.longitude !== null
+                  ? `Ubicación en mapa (${business.latitude.toFixed(4)}, ${business.longitude.toFixed(4)})`
+                  : "Ubicación pendiente"
+              const mapsUrl =
+                business.latitude !== null && business.longitude !== null
+                  ? `https://www.google.com/maps/search/?api=1&query=${business.latitude},${business.longitude}`
+                  : business.address
+                    ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(business.address)}`
+                    : null
 
               return (
                 <Card
@@ -326,8 +337,20 @@ export default function DirectorioClient({
 
                     <div className="flex items-center text-muted-foreground text-xs gap-1">
                       <MapPin className="h-3.5 w-3.5" />
-                      <span className="truncate">{business.address || "Ubicación pendiente"}</span>
+                      <span className="truncate">{locationLabel}</span>
                     </div>
+
+                    {mapsUrl && (
+                      <a
+                        href={mapsUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="tap-item inline-flex items-center justify-center gap-2 w-full py-2.5 border border-border rounded-xl font-bold hover:bg-secondary transition-colors"
+                      >
+                        <MapPin className="h-4 w-4" />
+                        Cómo llegar
+                      </a>
+                    )}
 
                     <div className="rounded-2xl border border-border/70 p-3 bg-secondary/40 space-y-2 glass-hover">
                       <p className="text-xs font-semibold text-muted-foreground">Productos y servicios</p>
